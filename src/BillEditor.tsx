@@ -73,10 +73,10 @@ export function BillEditor({ utility, form, editing, onUtility, onChange, onRese
         {field("previous", "Lettura precedente", info.meterUnit, <>{source && <p className="hint">Come nella bolletta {source.period_label}.</p>}{recall("previous", "Richiama una rilevazione come lettura precedente")}</>)}
         {field("current", "Lettura attuale", info.meterUnit, <>{difference !== null && <p className="hint">Consumo App. 1: {amount(difference)} {info.unit}</p>}{recall("current", "Richiama una rilevazione come lettura attuale")}</>)}
       </div></fieldset>
-      <fieldset><legend>Quote da dividere a metà</legend><div className="fields">
-        {field("fixedFee", "Quota fissa", "€", utility === "acqua" && <p className="hint">Scrivi 0 se non vuoi scorporarla.</p>)}
+      <fieldset><legend>Quote da dividere a metà <span className="optional">(facoltative)</span></legend><div className="fields">
+        {field("fixedFee", "Quota fissa", "€")}
         {utility === "luce" && field("powerFee", "Quota potenza", "€")}
-      </div></fieldset>
+      </div><p className="hint fees-hint">Se una quota non è indicata in bolletta, lascia il campo vuoto: resta nella parte divisa in base ai consumi.</p></fieldset>
       <div className="form-foot"><p className="hint">{editing ? "" : "La bozza resta su questo dispositivo."}</p>{!editing && <button type="button" className="plain" onClick={onReset}>Svuota i campi</button>}</div>
     </form>
 
@@ -84,11 +84,11 @@ export function BillEditor({ utility, form, editing, onUtility, onChange, onRese
       <h2>Quanto paga ciascuno</h2>
       {input && c ? <>
         <SplitSummary utility={utility} input={input} />
-        <p className="compare">{gap === 0 ? "I due metodi danno lo stesso risultato."
-          : `Con le quote a metà, App. 1 paga ${euro(Math.abs(gap))} in ${gap > 0 ? "più" : "meno"} e App. 2 ${euro(Math.abs(gap))} in ${gap > 0 ? "meno" : "più"}.`}</p>
+        {c.fixed > 0 && <p className="compare">{gap === 0 ? "I due metodi danno lo stesso risultato."
+          : `Con le quote a metà, App. 1 paga ${euro(Math.abs(gap))} in ${gap > 0 ? "più" : "meno"} e App. 2 ${euro(Math.abs(gap))} in ${gap > 0 ? "meno" : "più"}.`}</p>}
         <details><summary>Come si calcola</summary>
           <p>Proporzionale: {euro(input.total_amount)} × {amount(c.one)} ÷ {amount(input.total_consumption)} = {euro(c.m1[0])} per App. 1.</p>
-          <p>Quote a metà: {euro(c.fixed)} ÷ 2 + {euro(c.variable)} × {amount(c.one)} ÷ {amount(input.total_consumption)} = {euro(c.m2[0])} per App. 1. App. 2 paga la differenza.</p>
+          {c.fixed > 0 && <p>Quote a metà: {euro(c.fixed)} ÷ 2 + {euro(c.variable)} × {amount(c.one)} ÷ {amount(input.total_consumption)} = {euro(c.m2[0])} per App. 1. App. 2 paga la differenza.</p>}
         </details>
       </> : <p className="missing">{Object.keys(errors).length ? "Correggi i campi segnalati per vedere la ripartizione." : "Completa i dati della bolletta: la ripartizione appare qui da sola."}</p>}
       <div className="stacked">

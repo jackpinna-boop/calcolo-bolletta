@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { useData } from "./data";
-import { calculate, euro, percent, amount, UTILITY, type BillInput, type Utility } from "./model";
+import { calculate, euro, method2Title, percent, amount, UTILITY, type BillInput, type Utility } from "./model";
 
 export function UtilityIcon({ utility }: { utility: Utility }) {
   return <svg className={"icon " + utility} aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round">
@@ -38,7 +38,8 @@ export function SplitSummary({ utility, input }: { utility: Utility; input: Bill
       <p><span>App. 1: {amount(c.one)} {unit} ({percent(c.share)})</span><span>App. 2: {amount(c.two)} {unit} ({percent(1 - c.share)})</span></p>
     </div>
     {method("Proporzionale ai consumi", "Tutta la bolletta segue i consumi.", c.m1)}
-    {method(UTILITY[utility].method2, "Il resto segue i consumi.", c.m2)}
+    {c.fixed > 0 ? method(method2Title(input), "Il resto segue i consumi.", c.m2)
+      : <p className="no-fees">Senza quote da dividere a metà vale solo la ripartizione proporzionale.</p>}
   </>;
 }
 

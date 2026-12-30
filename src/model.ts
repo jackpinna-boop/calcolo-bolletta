@@ -35,8 +35,8 @@ export type Reading = {
 export type Method = "m1" | "m2";
 
 export const UTILITY = {
-  luce: { name: "Corrente", unit: "kWh", meterUnit: "scatti", meter: "Contascatti di App. 1", method2: "Quota fissa e potenza a metà" },
-  acqua: { name: "Acqua", unit: "m³", meterUnit: "m³", meter: "Contatore di App. 1", method2: "Quota fissa a metà" },
+  luce: { name: "Corrente", unit: "kWh", meterUnit: "scatti", meter: "Contascatti di App. 1" },
+  acqua: { name: "Acqua", unit: "m³", meterUnit: "m³", meter: "Contatore di App. 1" },
 } as const;
 
 const money = new Intl.NumberFormat("it-IT", { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: "always" });
@@ -69,6 +69,11 @@ export function calculate(bill: BillInput) {
   };
 }
 
+/** Le quote mancanti valgono 0: il titolo nomina solo quelle davvero divise a metà. */
+export const method2Title = (bill: BillInput) =>
+  bill.fixed_fee && bill.power_fee ? "Quota fissa e potenza a metà" : bill.power_fee ? "Quota potenza a metà" : "Quota fissa a metà";
+export const feeText = (fee: number) => fee ? euro(fee) : "Non presente";
+
 export type BillForm = {
   period: string;
   date: string;
@@ -89,15 +94,17 @@ export const formFromBill = (bill: Bill): BillForm => ({
   period: bill.period_label, date: bill.bill_date,
   previous: toField(bill.previous_reading), current: toField(bill.current_reading),
   totalAmount: toField(bill.total_amount), consumption: toField(bill.total_consumption),
-  fixedFee: toField(bill.fixed_fee), powerFee: toField(bill.power_fee),
+  fixedFee: bill.fixed_fee ? toField(bill.fixed_fee) : "", powerFee: bill.power_fee ? toField(bill.power_fee) : "",
 });
 
 /** Controlla il modulo; `input` è null finché mancano dati o ci sono errori. */
 export function checkForm(form: BillForm, utility: Utility) {
-  const fields: NumberField[] = ["totalAmount", "consumption", "previous", "current", "fixedFee"];
-  if (utility === "luce") fields.push("powerFee");
+  const required: NumberField[] = ["totalAmount", "consumption", "previous", "current"];
+  // Le quote sono facoltative: se mancano restano nella parte ripartita a consumo.
+  const optional: NumberField[] = utility === "luce" ? ["fixedFee", "powerFee"] : ["fixedFee"];
+  const fields = [...required, ...optional];
   const n = {} as Record<NumberField, number>;
-  for (const field of fields) n[field] = parseItalianNumber(form[field]);
+  for (const field of fields) n[field] = optional.includes(field) && !form[field].trim() ? 0 : parseItalianNumber(form[field]);
   if (utility === "acqua") n.powerFee = 0;
 
   const errors: Partial<Record<NumberField, string>> = {};
@@ -110,9 +117,9 @@ export function checkForm(form: BillForm, utility: Utility) {
   if (n.current < n.previous) errors.current = "Deve essere uguale o maggiore della precedente.";
   else if (round3(n.current - n.previous) > n.consumption) errors.current = "Il consumo di App. 1 supera il totale della bolletta.";
   if (n.fixedFee + n.powerFee > n.totalAmount)
-    errors[utility === "luce" ? "powerFee" : "fixedFee"] = "Le quote da dividere superano l'importo totale.";
+    errors[utility === "luce" && n.powerFee > 0 ? "powerFee" : "fixedFee"] = "Le quote da dividere superano l'importo totale.";
 
-  const complete = fields.every((field) => form[field].trim()) && !Object.keys(errors).length;
+  const complete = required.every((field) => form[field].trim()) && !Object.keys(errors).length;
   const input: BillInput | null = complete ? {
     previous_reading: n.previous, current_reading: n.current, total_consumption: n.consumption,
     total_amount: n.totalAmount, fixed_fee: n.fixedFee, power_fee: n.powerFee,

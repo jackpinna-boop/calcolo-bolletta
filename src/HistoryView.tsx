@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useData } from "./data";
 import { downloadBillPdf } from "./billPdf";
 import { ConfirmDelete, LoadError, Segmented, SplitSummary, UtilityIcon } from "./ui";
-import { amount, calculate, euro, formatDate, UTILITY, type Bill, type Method, type Utility } from "./model";
+import { amount, calculate, euro, feeText, formatDate, UTILITY, type Bill, type Method, type Utility } from "./model";
 
 type Measure = "consumi" | "importi";
 const COMPACT = "(max-width: 760px)";
@@ -66,8 +66,8 @@ function Detail({ bill, onBack, onEdit, onDeleted }: { bill: Bill; onBack?: () =
   const [confirming, setConfirming] = useState(false);
   const info = UTILITY[bill.utility];
   const rows = [["Lettura precedente", amount(bill.previous_reading)], ["Lettura attuale", amount(bill.current_reading)],
-    ["Consumo totale", amount(bill.total_consumption) + " " + info.unit], ["Quota fissa", euro(bill.fixed_fee)]];
-  if (bill.utility === "luce") rows.push(["Quota potenza", euro(bill.power_fee)]);
+    ["Consumo totale", amount(bill.total_consumption) + " " + info.unit], ["Quota fissa", feeText(bill.fixed_fee)]];
+  if (bill.utility === "luce") rows.push(["Quota potenza", feeText(bill.power_fee)]);
 
   return <section className="card side-column" aria-label="Dettaglio bolletta">
     {onBack && <button type="button" className="plain back" onClick={onBack}>‹ Torna allo storico</button>}

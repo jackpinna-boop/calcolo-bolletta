@@ -52,7 +52,7 @@ La modalità luce conserva la logica esistente: contascatti progressivo per l'Ap
 
 ### Acqua
 
-La modalità acqua usa letture progressive in m³, consumo totale fatturato e importo totale della bolletta. Mostra due criteri: importo interamente proporzionale ai consumi; oppure quota fissa inserita dall'utente divisa al 50% e parte restante ripartita in proporzione ai m³. È uno strumento di ripartizione di una bolletta esistente, non un motore di calcolo delle tariffe ufficiali del gestore. Le bozze di luce e acqua sono salvate separatamente e in automatico nel localStorage del dispositivo.
+La modalità acqua usa letture progressive in m³, consumo totale fatturato e importo totale della bolletta. Mostra due criteri: importo interamente proporzionale ai consumi; oppure quota fissa inserita dall'utente divisa al 50% e parte restante ripartita in proporzione ai m³. Quota fissa e quota potenza sono facoltative per luce e acqua: se mancano, l'importo resta nella parte ripartita a consumo e, senza alcuna quota, vale solo il criterio proporzionale. Nello storico una quota mancante è salvata come 0. È uno strumento di ripartizione di una bolletta esistente, non un motore di calcolo delle tariffe ufficiali del gestore. Le bozze di luce e acqua sono salvate separatamente e in automatico nel localStorage del dispositivo.
 
 
 - differenza contascatti = lettura attuale − lettura precedente;

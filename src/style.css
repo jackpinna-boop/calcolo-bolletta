@@ -85,6 +85,9 @@ input{width:100%}
 details{padding-bottom:18px;font-size:14px;line-height:1.55;color:var(--muted)}
 details p+p{margin-top:8px}
 summary{padding:11px 0;font-weight:600;color:var(--ink);text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.optional{font-size:14px;font-weight:400;color:var(--muted)}
+.fees-hint{margin-top:10px}
+.no-fees{margin-bottom:18px;padding-top:16px;border-top:1px solid var(--line);font-size:14px;line-height:1.5;color:var(--muted)}
 .missing{margin:16px 0 20px;padding-top:18px;border-top:1px solid var(--line);font-size:15px;line-height:1.5;color:var(--muted)}
 .side-column>.error{margin-top:10px}
 
