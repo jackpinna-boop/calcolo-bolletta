@@ -1,18 +1,10 @@
 import React, { useEffect, useMemo, useState } from "react";
+import { parseItalianNumber, splitAmount } from "./calc";
 import { downloadSummaryPdf } from "./pdf";
 
 type WaterForm = { previous: string; current: string; totalAmount: string; totalM3: string; fixedFee: string };
 const emptyWaterForm: WaterForm = { previous: "", current: "", totalAmount: "", totalM3: "", fixedFee: "" };
 
-function parseWaterNumber(value: string) {
-  const cleaned = value.trim().replace(/\s/g, "");
-  if (!cleaned) return NaN;
-  const comma = cleaned.lastIndexOf(",");
-  const dot = cleaned.lastIndexOf(".");
-  const pos = Math.max(comma, dot);
-  if (pos < 0) return Number(cleaned);
-  return Number(cleaned.slice(0, pos).replace(/[.,]/g, "") + "." + cleaned.slice(pos + 1).replace(/[.,]/g, ""));
-}
 function fmtWater(value: number, digits = 2) {
   return new Intl.NumberFormat("it-IT", { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(value);
 }
@@ -41,20 +33,18 @@ export default function WaterApp() {
   }, []);
 
   const values = useMemo(() => ({
-    previous: parseWaterNumber(form.previous), current: parseWaterNumber(form.current),
-    totalAmount: parseWaterNumber(form.totalAmount), totalM3: parseWaterNumber(form.totalM3),
-    fixedFee: parseWaterNumber(form.fixedFee),
+    previous: parseItalianNumber(form.previous), current: parseItalianNumber(form.current),
+    totalAmount: parseItalianNumber(form.totalAmount), totalM3: parseItalianNumber(form.totalM3),
+    fixedFee: parseItalianNumber(form.fixedFee),
   }), [form]);
   const difference = values.current - values.previous;
   const m3Two = values.totalM3 - difference;
   const shareOne = difference / values.totalM3;
   const shareTwo = m3Two / values.totalM3;
-  const proportionalOne = values.totalAmount * shareOne;
-  const proportionalTwo = values.totalAmount * shareTwo;
+  const [proportionalOne, proportionalTwo] = splitAmount(values.totalAmount, values.totalAmount * shareOne);
   const variableAmount = values.totalAmount - values.fixedFee;
   const fixedPerApartment = values.fixedFee / 2;
-  const splitFixedOne = fixedPerApartment + variableAmount * shareOne;
-  const splitFixedTwo = fixedPerApartment + variableAmount * shareTwo;
+  const [splitFixedOne, splitFixedTwo] = splitAmount(values.totalAmount, fixedPerApartment + variableAmount * shareOne);
 
   const errors = useMemo(() => {
     const e: Partial<Record<keyof WaterForm, string>> = {};

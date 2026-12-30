@@ -59,5 +59,8 @@ La modalità acqua usa letture progressive in m³, consumo totale fatturato e im
 - prezzo medio = importo totale ÷ consumo totale del periodo;
 - quota Appartamento 1 = differenza contascatti × prezzo medio;
 - quota Appartamento 2 = importo totale − quota Appartamento 1.
+- la quota dell'Appartamento 1 è arrotondata al centesimo, quindi la somma delle due quote coincide sempre con il totale.
+
+Nei campi la virgola separa i decimali e il punto le migliaia: `12.345` vale dodicimilatrecentoquarantacinque, `12,345` vale dodici virgola trecentoquarantacinque.
 
 Le letture sono progressive, mentre il consumo della bolletta riguarda esclusivamente il periodo fatturato. Tutti i calcoli avvengono nel browser; non sono usati database, cookie, API o servizi esterni.

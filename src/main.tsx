@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import ReactDOM from "react-dom/client";
 import "./style.css";
+import { parseItalianNumber, splitAmount } from "./calc";
 import { downloadSummaryPdf } from "./pdf";
 import WaterApp from "./WaterApp";
 
@@ -21,18 +22,6 @@ const emptyForm: FormState = {
   fixedFee: "",
   powerFee: "",
 };
-
-function parseNumber(value: string) {
-  const cleaned = value.trim().replace(/\s/g, "");
-  if (!cleaned) return NaN;
-  const lastComma = cleaned.lastIndexOf(",");
-  const lastDot = cleaned.lastIndexOf(".");
-  const decimalPos = Math.max(lastComma, lastDot);
-  if (decimalPos < 0) return Number(cleaned);
-  const integer = cleaned.slice(0, decimalPos).replace(/[.,]/g, "");
-  const decimals = cleaned.slice(decimalPos + 1).replace(/[.,]/g, "");
-  return Number(`${integer}.${decimals}`);
-}
 
 function fmt(value: number, digits = 2) {
   return new Intl.NumberFormat("it-IT", {
@@ -84,12 +73,12 @@ function ElectricityApp({ onSwitchToWater }: { onSwitchToWater: () => void }) {
   }, []);
 
   const values = useMemo(() => ({
-    previous: parseNumber(form.previous),
-    current: parseNumber(form.current),
-    totalAmount: parseNumber(form.totalAmount),
-    totalKwh: parseNumber(form.totalKwh),
-    fixedFee: parseNumber(form.fixedFee),
-    powerFee: parseNumber(form.powerFee),
+    previous: parseItalianNumber(form.previous),
+    current: parseItalianNumber(form.current),
+    totalAmount: parseItalianNumber(form.totalAmount),
+    totalKwh: parseItalianNumber(form.totalKwh),
+    fixedFee: parseItalianNumber(form.fixedFee),
+    powerFee: parseItalianNumber(form.powerFee),
   }), [form]);
 
   const difference = values.current - values.previous;
@@ -97,15 +86,13 @@ function ElectricityApp({ onSwitchToWater }: { onSwitchToWater: () => void }) {
   const shareOne = difference / values.totalKwh;
   const shareTwo = kwhTwo / values.totalKwh;
 
-  const proportionalOne = values.totalAmount * shareOne;
-  const proportionalTwo = values.totalAmount * shareTwo;
+  const [proportionalOne, proportionalTwo] = splitAmount(values.totalAmount, values.totalAmount * shareOne);
 
   const totalFixedCosts = values.fixedFee + values.powerFee;
   const variableAmount = values.totalAmount - totalFixedCosts;
   const fixedPerApartment = values.fixedFee / 2;
   const powerPerApartment = values.powerFee / 2;
-  const splitFixedOne = fixedPerApartment + powerPerApartment + variableAmount * shareOne;
-  const splitFixedTwo = fixedPerApartment + powerPerApartment + variableAmount * shareTwo;
+  const [splitFixedOne, splitFixedTwo] = splitAmount(values.totalAmount, fixedPerApartment + powerPerApartment + variableAmount * shareOne);
   const averageUnitPrice = values.totalAmount / values.totalKwh;
 
   const errors = useMemo(() => {
