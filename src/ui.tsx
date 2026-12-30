@@ -67,7 +67,7 @@ export function LoadError({ message }: { message: string }) {
 }
 
 export function LoginForm() {
-  const { status, signIn } = useData();
+  const { status, sessionExpired, signIn } = useData();
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
@@ -82,6 +82,7 @@ export function LoginForm() {
     setError(message);
   }}>
     <div><h1>Accedi all'archivio</h1><p>Ritrovi bollette e rilevazioni su ogni dispositivo. Il calcolo funziona anche senza accesso.</p></div>
+    {sessionExpired && !error && <p role="status">La sessione è scaduta dopo un'ora: accedi di nuovo.</p>}
     <label>Nome utente<input required autoComplete="username" autoCapitalize="none" spellCheck={false} value={username} onChange={(e) => setUsername(e.target.value)} /></label>
     <label>Password<input required type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} /></label>
     <button className="primary" disabled={busy}>{busy ? "Accesso…" : "Accedi"}</button>

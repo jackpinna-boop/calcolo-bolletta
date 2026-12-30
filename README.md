@@ -69,12 +69,14 @@ Le letture sono progressive, mentre il consumo della bolletta riguarda esclusiva
 
 Dopo l'accesso si possono salvare, riaprire, modificare ed eliminare le bollette di luce e acqua. Il calcolo resta utilizzabile anche senza accesso.
 
+La sessione termina un'ora dopo l'accesso, anche se l'app è in uso. All'uscita o alla scadenza viene revocata su Supabase e cancellata dal browser.
+
 Nella sezione **Rilevazioni** si annotano le letture del contatore dell'Appartamento 1 e del contatore generale, per luce e acqua. Il consumo dell'Appartamento 2 si ricava per differenza. L'app mostra il consumo dalla rilevazione precedente e permette di richiamare una lettura mentre si compila la bolletta.
 
 Configurazione, da fare una sola volta nella dashboard del progetto Supabase:
 
 1. **SQL Editor → New query**: incolla il contenuto di `supabase/schema.sql` e premi **Run**. Ripeti con `supabase/rilevazioni.sql`.
-2. **Authentication → Users → Add user → Create new user**: come email scrivi `NOMEUTENTE@jackpinna-boop.github.io`, scegli la password e lascia attivo **Auto Confirm User**. Nell'app si entra scrivendo solo `NOMEUTENTE`. L'indirizzo non riceve posta: la password si cambia dalla dashboard.
+2. **Authentication → Users → Add user → Create new user**: come email scrivi `NOMEUTENTE@jackpinna-boop.github.io`, scegli la password e lascia attivo **Auto Confirm User**. Nell'app si entra scrivendo solo `NOMEUTENTE`. L'indirizzo non riceve posta, quindi il recupero password via email non funziona. Non eliminare l'utente per cambiare password: si cancellerebbero anche le sue bollette.
 3. **Authentication → Sign In / Providers**: disattiva **Allow new users to sign up**, così nessun altro può registrarsi.
 4. **Settings → API Keys**: copia la **Publishable key** in `src/supabase.ts`. È una chiave pubblica. Non inserire mai nel codice la password, una Secret key o la `service_role`.
 
