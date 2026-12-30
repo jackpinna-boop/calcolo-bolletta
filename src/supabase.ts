@@ -4,7 +4,7 @@ import { createClient } from "@supabase/supabase-js";
 // dall'accesso con password e dalle regole in supabase/schema.sql.
 // Qui non vanno mai messe la password, la chiave "secret" o la "service_role".
 const url = import.meta.env.VITE_SUPABASE_URL || "https://tuucqwclxdlaomukxlvj.supabase.co";
-const publishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || "";
+const publishableKey = import.meta.env.VITE_SUPABASE_PUBLISHABLE_KEY || "sb_publishable_pH0xSreorpbhyzR7PqfSGQ_mjGP_rx2";
 
 export const supabase = publishableKey ? createClient(url, publishableKey) : null;
 
