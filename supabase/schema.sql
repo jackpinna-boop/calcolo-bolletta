@@ -60,3 +60,6 @@ create policy "Eliminare le proprie bollette" on public.bollette
 
 revoke all on table public.bollette from anon, authenticated;
 grant select, insert, update, delete on table public.bollette to authenticated;
+
+-- Rende subito visibile la tabella all'app.
+notify pgrst, 'reload schema';
