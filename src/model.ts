@@ -32,6 +32,9 @@ export type Reading = {
   note: string;
 };
 
+/** Sotto questa larghezza lo storico mostra schede al posto della tabella e il dettaglio a tutta pagina. */
+export const COMPACT = "(max-width: 900px)";
+
 export type Method = "m1" | "m2";
 
 export const UTILITY = {

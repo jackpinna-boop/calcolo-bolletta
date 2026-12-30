@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useData } from "./data";
 import { downloadBillPdf } from "./billPdf";
 import { SplitSummary, Segmented, utilityOptions } from "./ui";
@@ -55,6 +55,13 @@ export function BillEditor({ utility, form, editing, onUtility, onChange, onRese
     </select>;
 
   const c = input && calculate(input);
+  const result = useRef<HTMLElement>(null);
+  const [resultVisible, setResultVisible] = useState(false);
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => setResultVisible(entry.isIntersecting), { rootMargin: "0px 0px -80px" });
+    observer.observe(result.current!);
+    return () => observer.disconnect();
+  }, []);
   const gap = c ? Math.round((c.m2[0] - c.m1[0]) * 100) / 100 : 0;
 
   return <div className="columns">
@@ -80,7 +87,7 @@ export function BillEditor({ utility, form, editing, onUtility, onChange, onRese
       <div className="form-foot"><p className="hint">{editing ? "" : "La bozza resta su questo dispositivo."}</p>{!editing && <button type="button" className="plain" onClick={onReset}>Svuota i campi</button>}</div>
     </form>
 
-    <section className="card side-column" aria-label="Ripartizione">
+    <section ref={result} className="card side-column result" aria-label="Ripartizione">
       <h2>Quanto paga ciascuno</h2>
       {input && c ? <>
         <SplitSummary utility={utility} input={input} />
@@ -100,5 +107,9 @@ export function BillEditor({ utility, form, editing, onUtility, onChange, onRese
       </div>
       {error && <p className="error" role="alert">{error}</p>}
     </section>
+    {/* Solo su telefono: anticipa il risultato mentre si compila il modulo. */}
+    {c && !resultVisible && <button type="button" className="result-bar" onClick={() => result.current?.scrollIntoView()}>
+      <span className="key one">App. 1 <b>{euro(c.m1[0])}</b></span><span className="key two">App. 2 <b>{euro(c.m1[1])}</b></span><span className="more">Dettagli</span>
+    </button>}
   </div>;
 }

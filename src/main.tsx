@@ -7,7 +7,7 @@ import { BillEditor } from "./BillEditor";
 import { HistoryView } from "./HistoryView";
 import { ReadingsView } from "./ReadingsView";
 import { LoginForm } from "./ui";
-import { emptyForm, formFromBill, toField, type Bill, type BillForm, type Reading, type Utility } from "./model";
+import { COMPACT, emptyForm, formFromBill, toField, type Bill, type BillForm, type Reading, type Utility } from "./model";
 
 type View = "bolletta" | "storico" | "rilevazioni";
 const views: { id: View; label: string }[] = [
@@ -95,7 +95,7 @@ function App() {
         onCancel={() => { setEditing(null); go("storico"); }}
         onSaved={(id, updated) => {
           if (editing) setEditing(null); else reset(utility);
-          setOpenedId(matchMedia("(max-width: 760px)").matches ? null : id);
+          setOpenedId(matchMedia(COMPACT).matches ? null : id);
           go("storico");
           say(updated ? "Bolletta aggiornata." : "Bolletta salvata nello storico.");
         }}

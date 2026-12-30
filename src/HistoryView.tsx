@@ -2,10 +2,9 @@ import React, { useEffect, useState } from "react";
 import { useData } from "./data";
 import { downloadBillPdf } from "./billPdf";
 import { ConfirmDelete, LoadError, Segmented, SplitSummary, UtilityIcon } from "./ui";
-import { amount, calculate, euro, feeText, formatDate, UTILITY, type Bill, type Method, type Utility } from "./model";
+import { COMPACT, amount, calculate, euro, feeText, formatDate, UTILITY, type Bill, type Method, type Utility } from "./model";
 
 type Measure = "consumi" | "importi";
-const COMPACT = "(max-width: 760px)";
 
 function useCompact() {
   const [compact, setCompact] = useState(() => matchMedia(COMPACT).matches);
@@ -109,7 +108,7 @@ export function HistoryView({ openedId, onOpen, onNew, onEdit, onDeleted }: {
     {billsError ? <LoadError message={billsError} /> : !bills.length ? <p className="card empty">Nessuna bolletta salvata. Compila «Nuova bolletta» e scegli «Salva nello storico».</p> : <>
       <div className="filters">
         <Segmented label="Filtra per tipo" value={filter} onChange={setFilter} options={[{ value: "tutte", label: "Tutte" }, { value: "luce", label: "Corrente" }, { value: "acqua", label: "Acqua" }]} />
-        <select aria-label="Anno" value={activeYear} onChange={(e) => setYear(e.target.value)}><option value="">Tutti gli anni</option>{years.map((item) => <option key={item}>{item}</option>)}</select>
+        <select aria-label="Anno" value={activeYear} onChange={(e) => setYear(e.target.value)}><option value="">Ogni anno</option>{years.map((item) => <option key={item}>{item}</option>)}</select>
         <Segmented label="Metodo di ripartizione" value={method} onChange={setMethod} options={[{ value: "m1", label: "Proporzionale" }, { value: "m2", label: "Quote a metà" }]} />
       </div>
       <div className="title-row"><h2>Andamento</h2><Segmented label="Dato del grafico" value={measure} onChange={setMeasure} options={[{ value: "consumi", label: "Consumi" }, { value: "importi", label: "Importi" }]} /></div>
