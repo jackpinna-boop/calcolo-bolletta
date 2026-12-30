@@ -4,6 +4,7 @@ import "./style.css";
 import { parseItalianNumber, splitAmount } from "./calc";
 import { downloadSummaryPdf } from "./pdf";
 import WaterApp from "./WaterApp";
+import { HistoryPanel, HistoryProvider, PrivacyBadge, SaveToHistory, toField, useHistory } from "./History";
 
 type FormState = {
   previous: string;
@@ -57,6 +58,7 @@ function ElectricityApp({ onSwitchToWater }: { onSwitchToWater: () => void }) {
   const [form, setForm] = useState<FormState>(emptyForm);
   const [details, setDetails] = useState(false);
   const [notice, setNotice] = useState(false);
+  const { opened, close } = useHistory();
 
   useEffect(() => {
     const saved = localStorage.getItem("calcolo-bolletta-values");
@@ -71,6 +73,18 @@ function ElectricityApp({ onSwitchToWater }: { onSwitchToWater: () => void }) {
       });
     } catch {}
   }, []);
+
+  useEffect(() => {
+    if (opened?.utility !== "luce") return;
+    setForm({
+      previous: toField(opened.previous_reading),
+      current: toField(opened.current_reading),
+      totalAmount: toField(opened.total_amount),
+      totalKwh: toField(opened.total_consumption),
+      fixedFee: toField(opened.fixed_fee),
+      powerFee: toField(opened.power_fee),
+    });
+  }, [opened]);
 
   const values = useMemo(() => ({
     previous: parseItalianNumber(form.previous),
@@ -121,6 +135,7 @@ function ElectricityApp({ onSwitchToWater }: { onSwitchToWater: () => void }) {
   const reset = () => {
     setForm(emptyForm);
     setDetails(false);
+    close();
     localStorage.removeItem("calcolo-bolletta-values");
   };
 
@@ -146,7 +161,7 @@ function ElectricityApp({ onSwitchToWater }: { onSwitchToWater: () => void }) {
             <h1>Calcolo Bolletta</h1>
             <p className="intro">Confronta la ripartizione proporzionale con quella che divide quota fissa e quota potenza al 50%.</p>
           </div>
-          <div className="privacy"><i />I dati restano sul dispositivo</div>
+          <PrivacyBadge />
         </header>
 
         <div className="workspace">
@@ -172,6 +187,11 @@ function ElectricityApp({ onSwitchToWater }: { onSwitchToWater: () => void }) {
 
             <div className="actions"><button type="button" onClick={reset}>Azzera</button><button className="link" type="button" onClick={save}>Salva valori</button></div>
             {notice && <p className="saved">Valori salvati su questo dispositivo.</p>}
+            <SaveToHistory utility="luce" input={show ? {
+              previous_reading: values.previous, current_reading: values.current,
+              total_consumption: values.totalKwh, total_amount: values.totalAmount,
+              fixed_fee: values.fixedFee, power_fee: values.powerFee,
+            } : null} />
           </form>
 
           <aside className="card result" aria-live="polite">
@@ -255,6 +275,7 @@ function ElectricityApp({ onSwitchToWater }: { onSwitchToWater: () => void }) {
           </aside>
         </div>
 
+        <HistoryPanel />
         <footer>Le letture del contascatti sono progressive · Il consumo della bolletta riguarda il singolo periodo · 1 scatto corrisponde a 1 kWh</footer>
       </section>
     </main>
@@ -263,6 +284,12 @@ function ElectricityApp({ onSwitchToWater }: { onSwitchToWater: () => void }) {
 
 function App() {
   const [utility, setUtility] = useState<"electricity" | "water">("electricity");
+  return <HistoryProvider onOpen={(opened) => setUtility(opened === "luce" ? "electricity" : "water")}>
+    <Calculator utility={utility} setUtility={setUtility} />
+  </HistoryProvider>;
+}
+
+function Calculator({ utility, setUtility }: { utility: "electricity" | "water"; setUtility: (utility: "electricity" | "water") => void }) {
   if (utility === "electricity") return <ElectricityApp onSwitchToWater={() => setUtility("water")} />;
   return <main>
     <div className="ambient one" /><div className="ambient two" />
@@ -274,9 +301,10 @@ function App() {
       <header className="water-header">
         <div className="logo water-logo">💧</div>
         <div><p className="eyebrow water-eyebrow">Strumento personale</p><h1>Calcolo Bolletta</h1><p className="intro">Ripartisci la bolletta idrica tra due appartamenti in base ai consumi rilevati.</p></div>
-        <div className="privacy"><i />I dati restano sul dispositivo</div>
+        <PrivacyBadge />
       </header>
       <WaterApp />
+      <HistoryPanel />
       <footer>Le letture sono progressive · Il consumo fatturato riguarda il singolo periodo · I calcoli avvengono nel browser</footer>
     </section>
   </main>;

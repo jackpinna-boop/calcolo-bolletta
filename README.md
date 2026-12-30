@@ -63,4 +63,17 @@ La modalità acqua usa letture progressive in m³, consumo totale fatturato e im
 
 Nei campi la virgola separa i decimali e il punto le migliaia: `12.345` vale dodicimilatrecentoquarantacinque, `12,345` vale dodici virgola trecentoquarantacinque.
 
-Le letture sono progressive, mentre il consumo della bolletta riguarda esclusivamente il periodo fatturato. Tutti i calcoli avvengono nel browser; non sono usati database, cookie, API o servizi esterni.
+Le letture sono progressive, mentre il consumo della bolletta riguarda esclusivamente il periodo fatturato. Tutti i calcoli avvengono nel browser. Senza accesso allo storico nessun dato lascia il dispositivo.
+
+## Storico bollette su Supabase
+
+Dopo l'accesso si possono salvare, riaprire, modificare ed eliminare le bollette di luce e acqua. Il calcolo resta utilizzabile anche senza accesso.
+
+Configurazione, da fare una sola volta nella dashboard del progetto Supabase:
+
+1. **SQL Editor → New query**: incolla il contenuto di `supabase/schema.sql` e premi **Run**.
+2. **Authentication → Users → Add user → Create new user**: come email scrivi `NOMEUTENTE@jackpinna-boop.github.io`, scegli la password e lascia attivo **Auto Confirm User**. Nell'app si entra scrivendo solo `NOMEUTENTE`. L'indirizzo non riceve posta: la password si cambia dalla dashboard.
+3. **Authentication → Sign In / Providers**: disattiva **Allow new users to sign up**, così nessun altro può registrarsi.
+4. **Settings → API Keys**: copia la **Publishable key** in `src/supabase.ts`. È una chiave pubblica. Non inserire mai nel codice la password, una Secret key o la `service_role`.
+
+Con il piano gratuito Supabase mette in pausa i progetti poco usati: se lo storico non risponde, apri la dashboard e riattiva il progetto.

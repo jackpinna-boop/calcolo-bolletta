@@ -1,6 +1,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { parseItalianNumber, splitAmount } from "./calc";
 import { downloadSummaryPdf } from "./pdf";
+import { SaveToHistory, toField, useHistory } from "./History";
 
 type WaterForm = { previous: string; current: string; totalAmount: string; totalM3: string; fixedFee: string };
 const emptyWaterForm: WaterForm = { previous: "", current: "", totalAmount: "", totalM3: "", fixedFee: "" };
@@ -27,10 +28,19 @@ export default function WaterApp() {
   const [form, setForm] = useState<WaterForm>(emptyWaterForm);
   const [details, setDetails] = useState(false);
   const [notice, setNotice] = useState(false);
+  const { opened, close } = useHistory();
   useEffect(() => {
     const saved = localStorage.getItem("calcolo-bolletta-water-values");
     if (saved) { try { setForm({ ...emptyWaterForm, ...JSON.parse(saved) }); } catch {} }
   }, []);
+  useEffect(() => {
+    if (opened?.utility !== "acqua") return;
+    setForm({
+      previous: toField(opened.previous_reading), current: toField(opened.current_reading),
+      totalAmount: toField(opened.total_amount), totalM3: toField(opened.total_consumption),
+      fixedFee: toField(opened.fixed_fee),
+    });
+  }, [opened]);
 
   const values = useMemo(() => ({
     previous: parseItalianNumber(form.previous), current: parseItalianNumber(form.current),
@@ -65,7 +75,7 @@ export default function WaterApp() {
   const update = (id: keyof WaterForm, value: string) => {
     if (/^[\d.,\s]*$/.test(value)) setForm((s) => ({ ...s, [id]: value }));
   };
-  const reset = () => { setForm(emptyWaterForm); setDetails(false); localStorage.removeItem("calcolo-bolletta-water-values"); };
+  const reset = () => { setForm(emptyWaterForm); setDetails(false); close(); localStorage.removeItem("calcolo-bolletta-water-values"); };
   const save = () => { localStorage.setItem("calcolo-bolletta-water-values", JSON.stringify(form)); setNotice(true); setTimeout(() => setNotice(false), 2200); };
 
   return <div className="water-workspace">
@@ -87,6 +97,11 @@ export default function WaterApp() {
       </section>
       <div className="actions"><button type="button" onClick={reset}>Azzera</button><button className="link" type="button" onClick={save}>Salva valori</button></div>
       {notice && <p className="saved">Valori idrici salvati su questo dispositivo.</p>}
+      <SaveToHistory utility="acqua" input={show ? {
+        previous_reading: values.previous, current_reading: values.current,
+        total_consumption: values.totalM3, total_amount: values.totalAmount,
+        fixed_fee: values.fixedFee, power_fee: 0,
+      } : null} />
     </form>
     <aside className="card result water-result" aria-live="polite">
       <div className="heading"><b>02</b><div><h2>Ripartizione acqua</h2><p>Confronto tra i due criteri di ripartizione.</p></div></div>
