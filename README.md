@@ -69,7 +69,7 @@ Le letture sono progressive, mentre il consumo della bolletta riguarda esclusiva
 
 Dopo l'accesso si possono salvare, riaprire, modificare ed eliminare le bollette di luce e acqua. Il calcolo resta utilizzabile anche senza accesso.
 
-Nella sezione **Rilevazioni** si annotano le letture del contatore dell'Appartamento 1 (data, lettura, nota). L'app mostra il consumo dalla rilevazione precedente e permette di richiamare una lettura mentre si compila la bolletta.
+Nella sezione **Rilevazioni** si annotano le letture del contatore dell'Appartamento 1 e del contatore generale, per luce e acqua. Il consumo dell'Appartamento 2 si ricava per differenza. L'app mostra il consumo dalla rilevazione precedente e permette di richiamare una lettura mentre si compila la bolletta.
 
 Configurazione, da fare una sola volta nella dashboard del progetto Supabase:
 

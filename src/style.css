@@ -63,6 +63,8 @@ input{width:100%}
 .hint,.error,.warning{font-size:13px;line-height:1.45;color:var(--muted)}
 .error{color:var(--red)}
 .warning{color:#7a4b00}
+.general{display:flex;flex-wrap:wrap;align-items:center;gap:0 4px}
+.general button{font-size:13px}
 .editing{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding:8px 8px 8px 16px;border-radius:10px;background:#fff3d9;font-size:14px}
 .form-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;padding-top:14px;border-top:1px solid var(--line)}
 
@@ -133,9 +135,14 @@ td:last-child{padding-block:4px}
 .bill-card>strong{font-size:17px}
 .shares{display:flex;flex-direction:column;gap:4px;width:100%;padding-left:30px}
 .shares .key{font-size:14px;color:var(--ink)}
-.reading{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:14px 18px}
+.reading{display:flex;flex-wrap:wrap;align-items:flex-start;gap:10px 14px;padding:14px 18px}
 .reading .name{flex:1 1 130px}
-.reading .value{flex:2 1 210px}
+.reading .value{flex:0 1 370px}
+.reading .value .key{align-items:baseline;flex-wrap:wrap;color:var(--ink);font-size:14px}
+.reading .value .key+.key{margin-top:5px}
+.reading .value small{flex-basis:100%;padding-left:17px}
+.key.general-meter::before{background:var(--navy)}
+.reading .buttons{flex-basis:100%;padding-left:32px}
 .reading .confirm{width:100%}
 .reading-form{display:flex;flex-direction:column;gap:18px}
 .empty,.notice{padding:26px;font-size:15px;line-height:1.5}
@@ -153,6 +160,8 @@ td:last-child{padding-block:4px}
   form.main-column,.side-column,.trend{padding:18px}
   .main-column,.side-column{flex-basis:100%}
   .fields{grid-template-columns:minmax(0,1fr)}
+  .reading .value{flex-basis:100%}
+  .reading .buttons{padding-left:0}
   .figures{gap:12px 14px}
   .figures dd{font-size:19px}
 }

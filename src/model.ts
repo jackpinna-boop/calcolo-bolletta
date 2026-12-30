@@ -22,12 +22,13 @@ export type Bill = BillInput & {
   method2_two: number;
 };
 
-/** Lettura del contatore dell'Appartamento 1 annotata in una certa data. */
+/** Letture annotate in una certa data: contatore di App. 1, contatore generale o entrambi. */
 export type Reading = {
   id: string;
   utility: Utility;
   reading_date: string;
-  reading: number;
+  reading: number | null;
+  general_reading: number | null;
   note: string;
 };
 
@@ -119,12 +120,30 @@ export function checkForm(form: BillForm, utility: Utility) {
   return { errors, input, difference: n.current >= n.previous && !errors.current ? round3(n.current - n.previous) : null };
 }
 
-/** Aggiunge a ogni rilevazione il consumo dalla precedente; dalla più recente alla più vecchia. */
+export type Usage = { used: number; days: number; since: string };
+
+/** Consumi di ogni rilevazione dalla precedente dello stesso contatore; dalla più recente alla più vecchia. */
 export function withConsumption(readings: Reading[]) {
-  const sorted = [...readings].sort((a, b) => a.reading_date.localeCompare(b.reading_date) || a.reading - b.reading);
-  return sorted.map((reading, index) => {
-    const before = sorted.slice(0, index).reverse().find((other) => other.utility === reading.utility);
-    const days = before ? Math.round((Date.parse(reading.reading_date) - Date.parse(before.reading_date)) / 86400000) : 0;
-    return { ...reading, before, days, used: before ? round3(reading.reading - before.reading) : null };
+  const sorted = [...readings].sort((a, b) => a.reading_date.localeCompare(b.reading_date)
+    || ((a.reading ?? 0) - (b.reading ?? 0)) || ((a.general_reading ?? 0) - (b.general_reading ?? 0)));
+  return sorted.map((item, index) => {
+    const earlier = sorted.slice(0, index).reverse().filter((other) => other.utility === item.utility);
+    const usage = (key: "reading" | "general_reading"): Usage | null => {
+      const value = item[key];
+      const before = earlier.find((other) => other[key] != null);
+      if (value == null || !before) return null;
+      return {
+        used: round3(value - before[key]!), since: before.id,
+        days: Math.round((Date.parse(item.reading_date) - Date.parse(before.reading_date)) / 86400000),
+      };
+    };
+    const one = usage("reading");
+    const general = usage("general_reading");
+    // Consumo di App. 2: generale meno App. 1, se entrambi sono stati letti alle stesse due date.
+    const start = general && earlier.find((other) => other.id === general.since);
+    const used = general && item.reading != null && start?.reading != null
+      ? round3(general.used - (item.reading - start.reading)) : -1;
+    const two = general && used >= 0 && item.reading! >= start!.reading! ? { ...general, used } : null;
+    return { ...item, one, general, two };
   }).reverse();
 }

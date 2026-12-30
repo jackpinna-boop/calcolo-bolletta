@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { useData } from "./data";
 import { downloadBillPdf } from "./billPdf";
 import { SplitSummary, Segmented, utilityOptions } from "./ui";
-import { amount, calculate, checkForm, euro, formatDate, toField, UTILITY, type Bill, type BillForm, type NumberField, type Utility } from "./model";
+import { amount, calculate, checkForm, euro, formatDate, round3, toField, UTILITY, type Bill, type BillForm, type NumberField, type Utility } from "./model";
 
 export function BillEditor({ utility, form, editing, onUtility, onChange, onReset, onCancel, onSaved, onLogin }: {
   utility: Utility; form: BillForm; editing: Bill | null;
@@ -17,7 +17,11 @@ export function BillEditor({ utility, form, editing, onUtility, onChange, onRese
   const signedIn = status === "signed-in";
   const canSave = !!input && !!form.period.trim() && !!form.date && !busy;
   const source = bills.find((bill) => bill.utility === utility && bill.id !== editing?.id && toField(bill.current_reading) === form.previous.trim());
-  const saved = readings.filter((reading) => reading.utility === utility);
+  const saved = readings.filter((reading) => reading.utility === utility && reading.reading != null);
+  // Consumo del contatore generale tra le due rilevazioni riportate nei campi.
+  const generalAt = (value: string) => saved.find((reading) => reading.general_reading != null && toField(reading.reading!) === value.trim())?.general_reading;
+  const from = generalAt(form.previous), to = generalAt(form.current);
+  const general = from != null && to != null && to > from ? round3(to - from) : null;
 
   const save = async (id?: string) => {
     if (!input || !canSave) return;
@@ -44,10 +48,10 @@ export function BillEditor({ utility, form, editing, onUtility, onChange, onRese
   const recall = (id: "previous" | "current", label: string) => saved.length > 0 &&
     <select className="recall" aria-label={label} value="" onChange={(e) => {
       const reading = saved.find((item) => item.id === e.target.value);
-      if (reading) onChange({ [id]: toField(reading.reading) });
+      if (reading) onChange({ [id]: toField(reading.reading!) });
     }}>
       <option value="">Richiama una rilevazione</option>
-      {saved.map((reading) => <option key={reading.id} value={reading.id}>{formatDate(reading.reading_date)}: {amount(reading.reading)}{reading.note ? " · " + reading.note : ""}</option>)}
+      {saved.map((reading) => <option key={reading.id} value={reading.id}>{formatDate(reading.reading_date)}: {amount(reading.reading!)}{reading.note ? " · " + reading.note : ""}</option>)}
     </select>;
 
   const c = input && calculate(input);
@@ -62,7 +66,8 @@ export function BillEditor({ utility, form, editing, onUtility, onChange, onRese
         <div className="field"><label htmlFor="period">Periodo</label><input id="period" maxLength={80} placeholder="es. Gen–Feb 2027" value={form.period} onChange={(e) => onChange({ period: e.target.value })} /></div>
         <div className="field"><label htmlFor="date">Data bolletta</label><input id="date" type="date" value={form.date} onChange={(e) => onChange({ date: e.target.value })} /></div>
         {field("totalAmount", "Importo totale", "€")}
-        {field("consumption", "Consumo totale", info.unit)}
+        {field("consumption", "Consumo totale", info.unit, general !== null && <p className="hint general">Dal contatore generale: {amount(general)} {info.unit}
+          {form.consumption.trim() !== toField(general) && <button type="button" className="plain link" onClick={() => onChange({ consumption: toField(general) })}>Usa questo valore</button>}</p>)}
       </div></fieldset>
       <fieldset><legend>{info.meter}</legend><div className="fields">
         {field("previous", "Lettura precedente", info.meterUnit, <>{source && <p className="hint">Come nella bolletta {source.period_label}.</p>}{recall("previous", "Richiama una rilevazione come lettura precedente")}</>)}

@@ -69,9 +69,11 @@ function App() {
   };
 
   const useReading = (reading: Reading) => {
+    if (reading.reading == null) return;
+    const current = toField(reading.reading);
     setEditing(null);
     setUtility(reading.utility);
-    setDrafts((old) => ({ ...old, [reading.utility]: { ...old[reading.utility], current: toField(reading.reading) } }));
+    setDrafts((old) => ({ ...old, [reading.utility]: { ...old[reading.utility], current } }));
     go("bolletta");
     say("Rilevazione riportata come lettura attuale.");
   };

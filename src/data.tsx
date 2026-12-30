@@ -4,7 +4,7 @@ import type { Bill, BillInput, Reading, Utility } from "./model";
 
 type Status = "off" | "loading" | "signed-out" | "signed-in";
 export type BillRow = BillInput & { utility: Utility; period_label: string; bill_date: string };
-export type ReadingRow = Omit<Reading, "id">;
+export type ReadingRow = Omit<Reading, "id" | "general_reading"> & Partial<Pick<Reading, "general_reading">>;
 /** Esito di una scrittura: messaggio d'errore, oppure id della riga scritta. */
 type Result = { error: string; id?: string };
 
@@ -33,8 +33,8 @@ export function useData() {
 
 function describeError(error: { message: string; code?: string; status?: number }) {
   if (error.code === "invalid_credentials") return "Nome utente o password non corretti.";
-  if (error.code === "PGRST205" || error.code === "42P01")
-    return "Manca la tabella su Supabase: esegui lo script supabase/rilevazioni.sql nel SQL Editor, poi riprova.";
+  if (["PGRST204", "PGRST205", "42P01"].includes(error.code ?? ""))
+    return "La tabella su Supabase manca o va aggiornata: esegui lo script supabase/rilevazioni.sql nel SQL Editor, poi riprova.";
   if (error.status === 429) return "Troppi tentativi: riprova tra qualche minuto.";
   if (/fetch|network|load failed/i.test(error.message))
     return "I dati non sono raggiungibili. Controlla la connessione; se funziona, il progetto Supabase potrebbe essere in pausa.";
