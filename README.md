@@ -52,7 +52,7 @@ La modalità luce conserva la logica esistente: contascatti progressivo per l'Ap
 
 ### Acqua
 
-La modalità acqua usa letture progressive in m³, consumo totale fatturato e importo totale della bolletta. Mostra due criteri: importo interamente proporzionale ai consumi; oppure quota fissa inserita dall'utente divisa al 50% e parte restante ripartita in proporzione ai m³. È uno strumento di ripartizione di una bolletta esistente, non un motore di calcolo delle tariffe ufficiali del gestore. I valori acqua sono salvati separatamente da quelli luce nel localStorage del dispositivo.
+La modalità acqua usa letture progressive in m³, consumo totale fatturato e importo totale della bolletta. Mostra due criteri: importo interamente proporzionale ai consumi; oppure quota fissa inserita dall'utente divisa al 50% e parte restante ripartita in proporzione ai m³. È uno strumento di ripartizione di una bolletta esistente, non un motore di calcolo delle tariffe ufficiali del gestore. Le bozze di luce e acqua sono salvate separatamente e in automatico nel localStorage del dispositivo.
 
 
 - differenza contascatti = lettura attuale − lettura precedente;
@@ -69,9 +69,11 @@ Le letture sono progressive, mentre il consumo della bolletta riguarda esclusiva
 
 Dopo l'accesso si possono salvare, riaprire, modificare ed eliminare le bollette di luce e acqua. Il calcolo resta utilizzabile anche senza accesso.
 
+Nella sezione **Rilevazioni** si annotano le letture del contatore dell'Appartamento 1 (data, lettura, nota). L'app mostra il consumo dalla rilevazione precedente e permette di richiamare una lettura mentre si compila la bolletta.
+
 Configurazione, da fare una sola volta nella dashboard del progetto Supabase:
 
-1. **SQL Editor → New query**: incolla il contenuto di `supabase/schema.sql` e premi **Run**.
+1. **SQL Editor → New query**: incolla il contenuto di `supabase/schema.sql` e premi **Run**. Ripeti con `supabase/rilevazioni.sql`.
 2. **Authentication → Users → Add user → Create new user**: come email scrivi `NOMEUTENTE@jackpinna-boop.github.io`, scegli la password e lascia attivo **Auto Confirm User**. Nell'app si entra scrivendo solo `NOMEUTENTE`. L'indirizzo non riceve posta: la password si cambia dalla dashboard.
 3. **Authentication → Sign In / Providers**: disattiva **Allow new users to sign up**, così nessun altro può registrarsi.
 4. **Settings → API Keys**: copia la **Publishable key** in `src/supabase.ts`. È una chiave pubblica. Non inserire mai nel codice la password, una Secret key o la `service_role`.
